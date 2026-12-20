@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How Much of Human Knowledge Is Solved?</title>
+<meta name="description" content="An interactive map of thirteen fields of human knowledge with an estimated percentage solved for each today and a forecast for the end of 2027, shown as red meters. Each field lists its four central ideas marked settled, partly settled or open, plus one sourced fact about what is still unknown. Twenty cross-field ideas in the middle connect to the fields that use them; selecting one lights its links. A Tufte-style knowledge map and progress chart.">
+<meta property="og:title" content="How much of human knowledge is solved?">
+<meta property="og:description" content="An estimate for thirteen fields, a forecast for the end of 2027, and where each one tops out.">
+<meta property="og:image" content="https://kagayaki-7.github.io/knowledge-solved/preview.jpg">
+<meta property="og:url" content="https://kagayaki-7.github.io/knowledge-solved/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kagayakikiki">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* The knowledge map with an estimate of how much of each field is solved. Each field gets a red meter (estimated share of its central questions with accepted answers), and each of its four central ideas a mark: filled = settled, half = partly settled, hollow = open. One measured fact under each field shows what is still unknown. */
+:root {
+  --paper: #fffff8; --ink: #111111; --grey: #6b6b66; --light: #cfcec4; --track: #e6e4d8; --accent: #a4161a; --line: #8f8e86;
+  --serif: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #151513; --ink: #e8e6df; --grey: #9a9890; --light: #45443f; --track: #2c2b27; --accent: #f0686b; --line: #77756d; color-scheme: dark } }
+:root[data-theme="dark"] { --paper: #151513; --ink: #e8e6df; --grey: #9a9890; --light: #45443f; --track: #2c2b27; --accent: #f0686b; --line: #77756d; color-scheme: dark }
+html, body { margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.5; font-variant-numeric: oldstyle-nums; }
+.wrap { max-width: 1600px; margin: 0 auto; padding-block: max(40px, env(safe-area-inset-top, 0px)) max(56px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-weight: 400; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 4px; text-wrap: balance; }
+#v { display: block; width: 100%; min-width: 900px; height: auto; } #v text { font-family: var(--serif); fill: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.ctl { display: flex; gap: 14px; align-items: center; margin: 10px 0 0; font-size: 1rem; } .ctl input { flex: 1; max-width: 700px; accent-color: var(--accent); }
+.ctl button { font: inherit; color: var(--paper); background: var(--ink); border: 0; padding: 6px 18px; cursor: pointer; min-width: 5.5em; } .ctl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.render body { overflow: hidden; } html.render .wrap { max-width: none; padding: 0; } html.render .wrap > :not(#s0), html.render .ctl { display: none; } html.render #v { width: 1920px; height: 1080px; min-width: 0; }
+.h1b { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--light); }
+#d { display: block; width: 100%; min-width: 1100px; height: auto; } #d text { font-family: var(--serif); fill: var(--ink); font-variant-numeric: oldstyle-nums; }
+h2 { font-weight: 400; font-style: italic; font-size: 1.35rem; margin: 36px 0 10px; }
+.sub { font-style: italic; color: var(--grey); font-size: 1.15rem; margin: 0 0 14px; }
+.key { color: var(--grey); font-size: .95rem; margin: 10px 0 0; max-width: 120ch; }
+.key b { font-weight: 600; color: var(--ink); } .key .r { color: var(--accent); }
+figure { margin: 0; overflow-x: auto; overflow-y: hidden; }
+#c { display: block; width: 100%; min-width: 1100px; height: auto; }
+#c text { font-family: var(--serif); fill: var(--ink); font-variant-numeric: oldstyle-nums; }
+#c .ln { stroke: var(--line); stroke-width: .8; opacity: .45; }
+#c .ln.home { stroke: var(--accent); stroke-width: 1.5; opacity: .8; }
+#c.sel .ln { opacity: .07; }
+#c.sel .ln.on { opacity: 1; stroke-width: 1.8; }
+#c.sel .ln.on.home { stroke-width: 2.6; }
+#c .idea, #c .field { cursor: pointer; }
+#c.sel .idea:not(.on) text, #c.sel .field:not(.on) text { opacity: .3; }
+#c.sel .field:not(.on) .meter, #c.sel .field:not(.on) .mk { opacity: .3; }
+#c .idea:focus-visible text, #c .field:focus-visible .nm { text-decoration: underline; }
+#c .idea:focus, #c .field:focus { outline: none; }
+figure { position: relative; }
+#info { position: absolute; z-index: 2; width: min(430px, 80vw); box-sizing: border-box; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: .92rem; line-height: 1.4; pointer-events: none; }
+#info[hidden] { display: none; }
+#info b { font-weight: 600; } #info .r { color: var(--accent); }
+#info ul { margin: 6px 0 0; padding-left: 1.1em; } #info li { margin: 2px 0; }
+.prose { max-width: 70ch; }
+.prose p { margin: 0 0 14px; }
+.fine { color: var(--grey); font-size: .9rem; font-style: italic; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 1100px; width: 100%; max-width: 1400px; font-size: .95rem; }
+th { text-align: left; font-weight: 400; font-style: italic; color: var(--grey); border-bottom: 1px solid var(--ink); padding: 4px 16px 4px 0; }
+td { vertical-align: top; padding: 7px 16px 7px 0; border-bottom: 1px solid var(--light); }
+td.f { font-weight: 600; white-space: nowrap; } td.p { color: var(--accent); font-weight: 600; white-space: nowrap; }
+td.src, td .src { color: var(--grey); font-size: .88rem; } a { color: inherit; text-decoration: underline; text-decoration-color: var(--light); text-underline-offset: 2px; } a:hover { text-decoration-color: var(--accent); }
+.ic { vertical-align: -1px; margin-right: 2px; }
+pre { white-space: pre-wrap; font-family: var(--serif); font-size: .95rem; background: transparent; border-left: 2px solid var(--light); padding: 4px 0 4px 14px; margin: 0 0 14px; max-width: 70ch; }
+</style>
+</head><body>
+
+<div class="wrap">
+  <h1>How much of human knowledge is solved?</h1>
+  <p class="sub">An estimate for thirteen fields today, a forecast for the end of 2027, and where each one tops out</p>
+  <figure><svg id="c" viewBox="0 0 1600 1448" role="img" aria-label="A map of thirteen fields of knowledge around the edge, each with a red meter showing an estimate of how much of the field is solved today and a forecast for the end of 2027: mathematics 70% then 76%, chemistry 70% then 72%, engineering 65% then 67%, physics 60% then 61%, computing 60% then 64%, earth and space 50% then 52%, biology 45% then 48%, economics 40% then 41%, history 40% then 42%, medicine 35% then 37%, language and arts 30% then 30%, society 25% then 26%, mind 15% then 17%. Each field lists four central ideas marked settled, partly settled or open, one fact about what is still unknown, and one thing to watch in 2027. Twenty ideas in the middle are joined by lines to the fields where they apply."></svg><div id="info" role="status" aria-live="polite" hidden></div></figure>
+
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("c");
+  function el(tag, a, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e); return e;
+  }
+  const HALO = "paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;";
+  // field: name, four central ideas with status (s settled, p partly, o open), text x, name baseline y, node x, node y, solved %, fact lines, source
+  const F = {
+    math: ["Mathematics", [["Number and proof","p"], ["Calculus: the mathematics of change","s"], ["Geometry and structure","p"], ["Probability and statistics","s"]], 40, 50, 190, 282, 70,
+      ["Millennium problems: 1 of 7 accepted,", "2 more claimed in 2026, under review"], "Clay Institute; 2026 claims", 76, ["2027: 802 files of the Riemann proof get", "human review; Clay then waits two years"], "https://www.claymath.org/millennium-problems/", "Riemann Proof Atlas; Clay rules", "https://arxiv.org/abs/2612.08225", 95, 2031, "Some questions may never be decided: even the sixth Busy Beaver number needs a Collatz-like problem solved first.", "bbchallenge wiki", "https://wiki.bbchallenge.org/wiki/BB(6)", 2028.54, 0.62],
+    phys: ["Physics", [["Forces and motion","s"], ["Energy and entropy","s"], ["Relativity: space and time","p"], ["Quantum mechanics","p"]], 440, 50, 580, 282, 60,
+      ["95% of the universe is dark matter", "and dark energy, still unexplained"], "Planck via NASA/ESA", 61, ["2027: DESI’s full five-year map tests", "whether dark energy changes over time"], "https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe", "DESI (Berkeley Lab release, Apr 2026)", "https://news.osu.edu/desi-finishes-observations-for-largest-3d-map-of-universe/", 85, 2038, "Quantum gravity shows itself at the Planck energy, about 15 orders of magnitude above the Large Hadron Collider.", "Hossenfelder 2010", "https://arxiv.org/abs/1010.3420", 2031.78, 1.58],
+    chem: ["Chemistry", [["Atoms and bonds","s"], ["The periodic table","s"], ["Reactions and their rates","p"], ["Carbon, the basis of life","p"]], 840, 50, 980, 282, 70,
+      ["~200 million compounds known, out of", "10⁶⁰ or more possible small drug-like ones"], "CAS Registry; Bohacek 1996", 72, ["2027: robot labs that test billions of", "recipes in hours spread to more fields"], "https://www.cas.org/cas-data/cas-registry", "NC State, Nature Communications, May 2026", "https://www.eurekalert.org/news-releases/1126928", 95, 2033, "The laws are known; what stays out of reach is making and testing more than a sliver of 10⁶⁰ possible molecules.", "Bohacek 1996, in PMC2783405", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2783405/", 2029.74, 0.83],
+    earth: ["Earth and space", [["The Big Bang and the stars","p"], ["Plate tectonics","s"], ["The climate system","p"], ["Deep time","s"]], 1240, 50, 1380, 282, 50,
+      ["Only 29% of the seafloor", "is mapped in detail"], "Seabed 2030, Apr 2026", 52, ["2027: about 31% of the seafloor at this", "pace; first full year of the Roman telescope"], "https://iho.int/en/global-seabed-mapping-reaches-new-milestone-as-five-million-square-kilometres-added-in-a-year", "Seabed 2030 pace; NASA Roman, launched 30 Aug 2026", "https://science.nasa.gov/mission/roman-space-telescope/", 85, 2038, "No rock survives from Earth’s first 540 million years (oldest: 4.03 billion years, Earth: 4.567), and light sets a horizon on the universe we can see.", "Acasta Gneiss dating", "https://en.wikipedia.org/wiki/Acasta_Gneiss", 2031.29, 1.69],
+    bio: ["Biology", [["Evolution","s"], ["The cell","p"], ["DNA and heredity","p"], ["Ecosystems","p"]], 1310, 389, 1296, 383, 45,
+      ["~2.2 million species named,", "of ~8.7 million thought to exist"], "Catalogue of Life; Mora 2011", 48, ["2027: genome project wants 3,000 new", "species a month, 150,000 by 2029"], "https://www.catalogueoflife.org/", "Earth BioGenome Project, phase II plan", "https://doi.org/10.3389/fsci.2025.1514835", 90, 2040, "More than 99% of the species that ever lived are extinct, and most left no fossil (a rough estimate, after Raup 1991).", "Discovery; Raup 1991", "https://www.discovery.com/nature/99-Percent-Of-The-Earths-Species-Are-Extinct", 2031.32, 2.16],
+    med: ["Medicine", [["Germs cause disease","s"], ["Immunity and vaccines","p"], ["How the body works","p"], ["Evidence from trials","s"]], 1310, 654, 1296, 648, 35,
+      ["~95% of rare diseases have", "no approved treatment"], "US Senate resolution, Feb 2026", 37, ["2027: FDA rules on the first drug widely", "called AI-designed (zasocitinib, by March)"], "https://www.barrasso.senate.gov/wp-content/uploads/2026/02/Rare-Disease-Day.pdf", "Takeda, 14 Sept 2026", "https://www.takeda.com/newsroom/newsreleases/2026/fda-priority-review-zasocitinib-psoriasis/", 90, 2037, "Bodies differ and trials run at the speed of human lives; some conditions will stay managed, not cured.", "My judgment", "", 2031.58, 1.38],
+    mind: ["Mind", [["Neurons and the brain","p"], ["Learning and memory","p"], ["Perception","p"], ["Emotion and judgment","o"]], 1310, 919, 1296, 913, 15,
+      ["Wired in full: a fly brain (2024) and", "1 mm³ of mouse. No human brain yet"], "FlyWire; MICrONS", 17, ["2027: 10 mm³ of mouse brain is being", "mapped; a whole one is 50× larger"], "https://www.nature.com/articles/s41586-024-07558-y", "NIH BRAIN CONNECTS; Harvard and Google", "https://www.brain-connects.org/projects/um1-lichtman-em", 85, 2038, "A full wiring diagram may still not say why experience exists; no theory of consciousness has majority support.", "PhilPapers Survey 2020, via Daily Nous", "https://dailynous.com/2021/11/01/what-philosophers-believe-results-from-the-2020-philpapers-survey/", 2032.16, 1.49],
+    soc: ["Society", [["Institutions and the state","p"], ["Law and rights","p"], ["Culture and norms","o"], ["Power and cooperation","p"]], 1240, 1222, 1380, 1193, 25,
+      ["Only about half of social-science", "findings replicate (55% of claims)"], "SCORE, Nature, Apr 2026", 26, ["2027: no result is due that would", "settle any of these questions"], "https://eprints.lancs.ac.uk/id/eprint/236468/", "My judgment", "", 65, 2038, "Many of its questions are about what people want, and no voting rule can turn every set of wants into one fair ranking (Arrow, 1951).", "My judgment", "", 2032.32, 1.45],
+    econ: ["Economics", [["Scarcity and choice","s"], ["Markets and prices","p"], ["Money and growth","o"], ["Incentives","s"]], 840, 1222, 980, 1193, 40,
+      ["2 of 60 recessions in the 1990s", "were foreseen a year ahead"], "IMF (Loungani)", 41, ["2027: the live test is jobs. BLS still", "projects 5.9 million more by 2035"], "https://www.imf.org/external/pubs/ft/wp/2000/wp0077.pdf", "BLS projections, 27 Aug 2026", "https://www.bls.gov/news.release/ecopro.nr0.htm", 75, 2034, "A forecast people believe changes what they do, so the system answers back (the Lucas critique, 1976).", "My judgment", "", 2030.68, 0.85],
+    hist: ["History", [["Farming and cities","p"], ["Writing and records","p"], ["The industrial revolution","p"], ["Why change comes when it does","o"]], 440, 1222, 580, 1193, 40,
+      ["The first sealed Herculaneum scroll", "was read in full in 2026; 600+ wait"], "Vesuvius Challenge; Reuters, June 2026", 42, ["2027: $1 million prize for reading a", "second whole scroll, due 25 June"], "https://scrollprize.org/", "Vesuvius Challenge 2027 Grand Prize", "https://scrollprize.org/prizes", 60, 2035, "Most records are gone for good: Sophocles wrote more than 120 plays and seven survive whole.", "Wikipedia, Sophocles", "https://en.wikipedia.org/wiki/Sophocles", 2029.94, 1.27],
+    lang: ["Language and arts", [["Grammar and meaning","p"], ["Writing","p"], ["Story","o"], ["Form in music and image","o"]], 40, 1222, 190, 1193, 30,
+      ["Linear A, the Indus script and", "Rongorongo still can’t be read"], "Language Log, May 2026", 30, ["2027: a 2026 claim to have read Linear A", "is unpublished; specialists are skeptical"], "https://languagelog.ldc.upenn.edu/nll/", "Theo Nash; Greek Reporter, 2026", "https://tmsnash.substack.com/p/has-ai-helped-decipher-linear-a", 60, 2034, "Too little text and too much taste: all of Linear A is about 7,500 characters, and what makes a story good has no single answer.", "The Conversation, via Down To Earth", "https://www.downtoearth.org.in/science-technology/cracking-the-code-can-ai-help-us-decipher-ancient-languages", 2031.47, 0.65],
+    comp: ["Computing", [["Algorithms","s"], ["What can be computed","p"], ["Information in bits","s"], ["Machines that learn","p"]], 30, 790, 300, 784, 60,
+      ["P vs NP, asked in 1971,", "is still open"], "Cook 1971; IAS 2026", 64, ["2027: machine-checked proofs become", "routine; no proof of P vs NP in sight"], "https://www.claymath.org/millennium/p-vs-np/", "Riemann proof in Lean, 17 million lines", "https://arxiv.org/abs/2612.09198", 95, 2031, "No program can decide for every program whether it halts (Turing, 1936), so some questions about programs have no general answer.", "bbchallenge wiki", "https://wiki.bbchallenge.org/wiki/BB(6)", 2028.96, 0.52],
+    eng: ["Engineering", [["Design under constraints","s"], ["Materials and structures","s"], ["Engines and energy","p"], ["Control and reliability","s"]], 30, 470, 300, 464, 65,
+      ["Best fusion shot: 4× the energy in;", "a power plant needs about 15×"], "LLNL (NIF), 2025", 67, ["2027: SPARC fusion reactor due to start;", "8 of its 18 magnets were in by September"], "https://lasers.llnl.gov/science/achieving-fusion-ignition", "Commonwealth Fusion Systems on X, Sept 2026", "https://x.com/CFS_energy/status/2102395361390149897", 95, 2036, "Limited by physical law and by what is worth building, not by missing knowledge.", "My judgment", "", 2030.62, 1.36],
+  };
+  const STATUS = { s: "settled", p: "partly settled", o: "open" };
+  // idea: name, home field, what it says, applications [field, example], grid column, grid row
+  const I = [
+    ["Probability and evidence", "math", "Beliefs are odds, and evidence moves them.", [["med", "what a positive test really means"], ["soc", "proof beyond reasonable doubt"], ["comp", "machine learning is fitted probability"], ["phys", "quantum outcomes are probabilities"]], 0, 0],
+    ["Conservation", "phys", "Some quantities are never made or destroyed, only moved.", [["chem", "the atoms that go in come out"], ["earth", "the carbon and water cycles"], ["econ", "double-entry bookkeeping"], ["bio", "energy passing along a food chain"]], 1, 0],
+    ["Equilibrium", "chem", "Opposing pushes balance until something disturbs them.", [["phys", "heat flows until temperatures match"], ["econ", "supply meeting demand"], ["bio", "predator and prey numbers"], ["soc", "a balance of power"]], 2, 0],
+    ["Deep time", "earth", "Slow processes, given long enough, do enormous things.", [["bio", "evolution needs millions of years"], ["hist", "the long view of civilizations"], ["lang", "languages drift apart over centuries"], ["econ", "small growth rates over generations"]], 3, 0],
+    ["Feedback", "eng", "An output loops back and changes its own cause.", [["bio", "body temperature held steady"], ["earth", "melting ice darkens the ground and warms it more"], ["econ", "booms and busts"], ["mind", "habit and reward"]], 0, 1],
+    ["Exponential growth", "math", "Growth in proportion to size: slow, then sudden.", [["bio", "a population with no limits"], ["med", "the first weeks of an epidemic"], ["econ", "compound interest"], ["comp", "chips that double in power"]], 1, 1],
+    ["Tipping points", "phys", "Steady pressure, then a sudden change of state.", [["earth", "ice sheets and climate"], ["soc", "revolutions"], ["econ", "bank runs"], ["med", "the threshold for herd immunity"]], 2, 1],
+    ["Evolution by selection", "bio", "Variation plus selection, repeated, builds design with no designer.", [["med", "bacteria that resist antibiotics"], ["comp", "training by keeping what works"], ["econ", "firms that survive competition"], ["lang", "words and styles that spread"]], 3, 1],
+    ["Information", "comp", "Anything that can be told apart can be counted in bits.", [["phys", "entropy"], ["bio", "DNA as a four-letter code"], ["lang", "redundancy that survives noise"], ["mind", "what a nerve signal carries"]], 0, 2],
+    ["Signal and noise", "eng", "Find the pattern in the randomness.", [["math", "statistics"], ["med", "reading a scan or a screening test"], ["earth", "a faint star in a noisy sky"], ["mind", "hearing one voice in a crowd"]], 1, 2],
+    ["Emergence", "bio", "Simple parts obeying local rules make a whole that does new things.", [["chem", "life from molecules"], ["mind", "thought from neurons"], ["econ", "prices from many trades"], ["soc", "cities, crowds and traffic"]], 2, 2],
+    ["The controlled experiment", "med", "Change one thing, keep the rest equal, and compare.", [["phys", "isolating one cause in the laboratory"], ["mind", "experiments on behaviour"], ["econ", "randomized trials of a policy"], ["comp", "testing two versions on real users"]], 3, 2],
+    ["Logic and proof", "math", "From true starting points, valid steps reach true conclusions.", [["comp", "every circuit and program"], ["soc", "legal argument"], ["phys", "deriving predictions from laws"]], 0, 3],
+    ["Networks", "comp", "Who is connected to whom decides what spreads.", [["mind", "the brain’s wiring"], ["soc", "friendship and influence"], ["med", "how a disease travels"], ["bio", "food webs"]], 1, 3],
+    ["Trade-offs", "econ", "More of one thing costs some of another.", [["eng", "strength against weight"], ["bio", "many offspring or a well-tended few"], ["med", "benefit against side effect"], ["comp", "speed against memory"]], 2, 3],
+    ["Bias and blind spots", "mind", "Judgment errs in predictable directions.", [["econ", "buyers who are not rational"], ["med", "why trials are run blind"], ["hist", "sources written by the winners"], ["comp", "models that inherit bias from their data"]], 3, 3],
+    ["Narrative", "lang", "People understand and remember through story.", [["hist", "how the past is told"], ["mind", "memory rebuilt as a story"], ["soc", "nations and courts argue by story"], ["med", "the patient’s history"]], 0, 4],
+    ["Path dependence", "hist", "Where you can go depends on where you have been.", [["bio", "bodies built on old designs"], ["econ", "standards that lock in"], ["comp", "legacy systems"], ["lang", "spelling frozen from old speech"]], 1, 4],
+    ["Incentives and games", "econ", "People respond to payoffs, and to each other’s choices.", [["bio", "cooperation and cheating among animals"], ["soc", "votes, treaties and arms races"], ["comp", "security and auction design"]], 2, 4],
+    ["Norms and institutions", "soc", "Shared rules, written or not, let strangers cooperate.", [["econ", "property and contract"], ["hist", "why some states lasted"], ["comp", "protocols and standards"], ["lang", "grammar as agreed convention"]], 3, 4],
+  ];
+  const COLS = [490, 715, 930, 1135], ROWS = [367, 535, 703, 871, 1039], SHIFT = [-14, 26, -14, 26, -14];
+  const pos = it => [COLS[it[4]] + SHIFT[it[5]], ROWS[it[5]]];
+
+  const defs = el("defs", {}), pat = el("pattern", { id: "hatch", width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 4, height: 4, fill: "var(--track)" }, pat); el("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "var(--line)", "stroke-width": 1.6 }, pat);
+  // lines first, then labels above them
+  const gl = el("g", {}), lines = [];
+  I.forEach((it, n) => {
+    const [x, y] = pos(it);
+    [[it[1], true]].concat(it[3].map(a => [a[0], false])).forEach(l => {
+      const f = F[l[0]];
+      lines.push({ n: n, f: l[0], e: el("line", { x1: x, y1: y - 5, x2: f[4], y2: f[5], class: "ln" + (l[1] ? " home" : "") }, gl) });
+    });
+  });
+
+  function mark(g, x, y, s) {
+    const r = 4.2, m = el("g", { class: "mk" }, g);
+    if (s === "s") el("circle", { cx: x, cy: y, r: r, fill: "var(--ink)" }, m);
+    else if (s === "o") el("circle", { cx: x, cy: y, r: r - .6, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 1.2 }, m);
+    else { el("circle", { cx: x, cy: y, r: r - .6, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 1.2 }, m);
+      el("path", { d: `M${x} ${y - r + .6} A${r - .6} ${r - .6} 0 0 0 ${x} ${y + r - .6} Z`, fill: "var(--ink)" }, m); }
+  }
+  const fieldEls = {}, ideaEls = [], BARW = 220;
+  Object.keys(F).forEach(k => {
+    const f = F[k], x = f[2], y = f[3], g = el("g", { class: "field", tabindex: 0, role: "button", "aria-label": f[0] + ", about " + f[6] + "% solved today, forecast " + f[9] + "% by the end of 2027, tops out near " + f[14] + "% around " + f[15] });
+    el("text", { x: x, y: y, "font-size": 21, "font-weight": 600, class: "nm", style: HALO }, g, f[0]);
+    // meter: solid = today, pale = forecast gain by end of 2027, hatched = beyond the field's ceiling
+    const my = y + 13, mt = el("g", { class: "meter" }, g);
+    el("rect", { x: x, y: my, width: BARW, height: 8, fill: "var(--track)" }, mt);
+    el("rect", { x: x + BARW * f[14] / 100, y: my, width: BARW * (100 - f[14]) / 100, height: 8, fill: "url(#hatch)" }, mt);
+    el("rect", { x: x, y: my, width: BARW * f[9] / 100, height: 8, fill: "var(--accent)", opacity: .38 }, mt);
+    el("rect", { x: x, y: my, width: BARW * f[6] / 100, height: 8, fill: "var(--accent)" }, mt);
+    if (f[9] > f[6]) el("line", { x1: x + BARW * f[9] / 100, x2: x + BARW * f[9] / 100, y1: my - 3, y2: my + 11, stroke: "var(--accent)", "stroke-width": 1.2 }, mt);
+    el("line", { x1: x + BARW * f[14] / 100, x2: x + BARW * f[14] / 100, y1: my - 4, y2: my + 12, stroke: "var(--ink)", "stroke-width": 1.6 }, mt);
+    const pl = el("text", { x: x, y: y + 40, "font-size": 15, style: HALO + "fill:var(--accent)" }, g);
+    el("tspan", { "font-weight": 600 }, pl, f[6] + "% solved today");
+    el("tspan", { dx: 7 }, pl, "· " + f[9] + "% by end of 2027");
+    const cl = el("text", { x: x, y: y + 58, "font-size": 14, style: HALO }, g);
+    el("tspan", { "font-weight": 600 }, cl, "Tops out near " + f[14] + "%");
+    el("tspan", {}, cl, ", around " + f[15]);
+    f[1].forEach((s, i) => {
+      const ly = y + 79 + i * 19;
+      mark(g, x + 5, ly - 4.5, s[1]);
+      el("text", { x: x + 16, y: ly, "font-size": 14, style: HALO + "fill:var(--grey)" }, g, s[0]);
+    });
+    f[7].forEach((s, i) => {
+      const t = el("text", { x: x, y: y + 159 + i * 16, "font-size": 13, "font-style": "italic", style: HALO }, g);
+      const parts = s.split("10⁶⁰");
+      if (parts.length === 1) { t.textContent = s; return; }
+      el("tspan", {}, t, parts[0] + "10"); el("tspan", { dx: 1.5, dy: -5, "font-size": 9 }, t, "60"); el("tspan", { dy: 5 }, t, parts[1]);
+    });
+    f[10].forEach((s, i) => el("text", { x: x, y: y + 195 + i * 16, "font-size": 13, "font-style": "italic", style: HALO + "fill:var(--accent)" }, g, s));
+    el("circle", { cx: f[4], cy: f[5], r: 4, fill: "var(--ink)" }, g);
+    fieldEls[k] = g;
+  });
+  I.forEach((it, n) => {
+    const [x, y] = pos(it), g = el("g", { class: "idea", tabindex: 0, role: "button", "aria-label": it[0] });
+    el("text", { x: x, y: y, "text-anchor": "middle", "font-size": 17, "font-weight": 600, style: HALO + "fill:var(--accent)" }, g, it[0]);
+    ideaEls.push(g);
+  });
+  // selection
+  const info = document.getElementById("info");
+  let pinned = null;
+  function show(sel) {
+    svg.classList.toggle("sel", !!sel);
+    lines.forEach(l => l.e.classList.toggle("on", !!sel && (sel.idea === l.n || sel.field === l.f)));
+    ideaEls.forEach((g, n) => g.classList.toggle("on", !!sel && (sel.idea === n || lines.some(l => l.n === n && l.f === sel.field))));
+    Object.keys(fieldEls).forEach(k => fieldEls[k].classList.toggle("on", !!sel && (sel.field === k || lines.some(l => l.f === k && l.n === sel.idea))));
+    info.textContent = "";
+    if (!sel) { info.hidden = true; return; }
+    const h = document.createElement("div"), ul = document.createElement("ul"), b = document.createElement("b");
+    if (sel.idea != null) {
+      const it = I[sel.idea]; b.className = "r"; b.textContent = it[0] + ". "; h.appendChild(b);
+      h.appendChild(document.createTextNode(it[2] + " It comes from " + F[it[1]][0].toLowerCase() + "."));
+      it[3].forEach(a => { const li = document.createElement("li"), s = document.createElement("b"); s.textContent = F[a[0]][0] + ": "; li.appendChild(s); li.appendChild(document.createTextNode(a[1] + ".")); ul.appendChild(li); });
+    } else {
+      const f = F[sel.field];
+      b.textContent = f[0] + ". "; h.appendChild(b);
+      const p = document.createElement("b"); p.className = "r"; p.textContent = "About " + f[6] + "% solved today (estimate), " + f[9] + "% by the end of 2027 (forecast). Tops out near " + f[14] + "% around " + f[15] + " (scenario). "; h.appendChild(p);
+      h.appendChild(document.createTextNode(f[7].join(" ") + " (" + f[8] + "). " + f[10].join(" ") + " (" + f[12] + "). Why not 100%: " + f[16] + " Central ideas: " + f[1].map(s => s[0] + ", " + STATUS[s[1]]).join("; ") + "."));
+      I.forEach(it => { const a = it[3].find(x => x[0] === sel.field), home = it[1] === sel.field; if (!a && !home) return;
+        const li = document.createElement("li"), s = document.createElement("b"); s.className = "r"; s.textContent = it[0] + ": "; li.appendChild(s);
+        li.appendChild(document.createTextNode(home ? "starts here. " + it[2] : a[1] + ".")); ul.appendChild(li); });
+    }
+    info.appendChild(h); info.appendChild(ul); info.hidden = false;
+    // place the box beside the selected item, inside the figure
+    const fig = info.parentNode, fr = fig.getBoundingClientRect(), g = sel.idea != null ? ideaEls[sel.idea] : fieldEls[sel.field], r = g.getBoundingClientRect();
+    const w = info.offsetWidth, hh = info.offsetHeight, sx = fig.scrollLeft, W = fig.clientWidth, L = r.left - fr.left + sx, R = r.right - fr.left + sx;
+    let x = R + 14, y = r.top - fr.top;
+    if (x + w > sx + W - 6) x = L - w - 14;
+    if (x < sx + 6) { x = Math.max(sx + 6, Math.min(sx + W - w - 6, L)); y = r.bottom - fr.top + 8; if (y + hh > fig.clientHeight - 4) y = r.top - fr.top - hh - 8; }
+    y = Math.max(4, Math.min(fig.clientHeight - hh - 4, y));
+    info.style.left = x + "px"; info.style.top = y + "px";
+  }
+  function wire(g, sel) {
+    g.addEventListener("pointerenter", () => { if (!pinned) show(sel); });
+    g.addEventListener("pointerleave", () => { if (!pinned) show(null); });
+    g.addEventListener("focus", () => { if (!pinned) show(sel); });
+    g.addEventListener("blur", () => { if (!pinned) show(null); });
+    const pin = () => { const same = pinned && pinned.idea === sel.idea && pinned.field === sel.field; pinned = same ? null : sel; show(pinned); };
+    g.addEventListener("click", e => { e.stopPropagation(); pin(); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(); } });
+  }
+  ideaEls.forEach((g, n) => wire(g, { idea: n }));
+  Object.keys(fieldEls).forEach(k => wire(fieldEls[k], { field: k }));
+  svg.addEventListener("click", () => { pinned = null; show(null); });
+
+  // figure 2: each field as an S-curve from today's level to its ceiling
+  const NF = Object.keys(F).length;
+  const sig = v => 1 / (1 + Math.exp(-v)), T0 = 2026.97;
+  function at(f, t) { const m = f[19], w = f[20], b = sig((T0 - m) / w); return f[6] + (f[14] - f[6]) * Math.max(0, (sig((t - m) / w) - b) / (1 - b)); }
+  const mean = t => Object.keys(F).reduce((a, k) => a + at(F[k], t), 0) / NF;
+})();
+</script>
+</body></html>
